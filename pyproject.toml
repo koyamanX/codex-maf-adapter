@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codex-maf-adapter"
+version = "0.3.0"
+description = "A Microsoft Agent Framework ChatClient authenticated with a ChatGPT Codex subscription."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["codex", "microsoft-agent-framework", "chatgpt", "agent"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Typing :: Typed",
+]
+dependencies = [
+  "agent-framework-core>=1.12.1,<1.13",
+  "agent-framework-openai>=1.11.0,<1.12",
+  "httpx>=0.28,<1",
+  "openai>=2.25,<3",
+  "openai-codex==0.144.4",
+]
+
+[project.optional-dependencies]
+build = ["build>=1.2,<2", "twine>=6,<7"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codex_maf_adapter"]

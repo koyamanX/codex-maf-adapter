@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run-live-smoke:
+        description: Run the opt-in ChatGPT Codex backend smoke test
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install package
+        run: python -m pip install .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Compile
+        run: python -m compileall -q src examples tests scripts
+      - name: Check installed dependencies
+        run: python -m pip check
+
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install build tooling
+        run: python -m pip install ".[build]"
+      - name: Build wheel and sdist
+        run: python -m build
+      - name: Check package metadata
+        run: python -m twine check --strict dist/*
+      - name: Isolated wheel install and import
+        run: python scripts/package_smoke.py --no-build
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/
+          if-no-files-found: error
+
+  live-smoke:
+    # Manual runs only. In particular, pull_request events (including forks)
+    # can never enter this job or receive the encoded auth file.
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs['run-live-smoke'] == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: live-smoke
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install package
+        run: python -m pip install .
+      - name: Restore Codex authentication
+        env:
+          CODEX_AUTH_JSON_B64: ${{ secrets.CODEX_AUTH_JSON_B64 }}
+        run: |
+          test -n "$CODEX_AUTH_JSON_B64"
+          install -d -m 700 "$RUNNER_TEMP/codex-home"
+          printf '%s' "$CODEX_AUTH_JSON_B64" | base64 --decode > "$RUNNER_TEMP/codex-home/auth.json"
+          chmod 600 "$RUNNER_TEMP/codex-home/auth.json"
+      - name: Live backend smoke
+        env:
+          CODEX_HOME: ${{ runner.temp }}/codex-home
+          CODEX_LIVE_TEST: "1"
+          CODEX_SUBSCRIPTION_MODEL: ${{ vars.CODEX_SUBSCRIPTION_MODEL }}
+        run: python scripts/live_smoke.py --live
