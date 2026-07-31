@@ -7,7 +7,7 @@ import os
 import stat
 from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -253,7 +253,7 @@ class CodexOAuthCredential:
         expires_at = claims.get("exp")
         if not isinstance(expires_at, int | float):
             return False
-        now = datetime.now(UTC).timestamp()
+        now = datetime.now(timezone.utc).timestamp()
         return expires_at <= now + self.refresh_skew_seconds
 
     @staticmethod

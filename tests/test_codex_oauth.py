@@ -4,9 +4,9 @@ import json
 import os
 import tempfile
 import unittest
-from unittest import mock
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 from codex_maf_adapter.codex_oauth import (
     CodexOAuthCredential,
@@ -26,7 +26,7 @@ class CodexOAuthCredentialTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)
             access = jwt({
-                "exp": int((datetime.now(UTC) + timedelta(hours=1)).timestamp()),
+                "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
                 "chatgpt_account_id": "account-123",
             })
             auth_path = home / "auth.json"
@@ -56,11 +56,11 @@ class CodexOAuthCredentialTests(unittest.IsolatedAsyncioTestCase):
             home = Path(directory)
             auth_path = home / "auth.json"
             expired = jwt({
-                "exp": int((datetime.now(UTC) - timedelta(minutes=1)).timestamp()),
+                "exp": int((datetime.now(timezone.utc) - timedelta(minutes=1)).timestamp()),
                 "chatgpt_account_id": "account-123",
             })
             refreshed = jwt({
-                "exp": int((datetime.now(UTC) + timedelta(hours=1)).timestamp()),
+                "exp": int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
                 "chatgpt_account_id": "account-123",
             })
 
