@@ -31,7 +31,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-build = ["build>=1.2,<2", "twine>=6,<7"]
+build = ["build>=1.2,<2", "twine>=6,<8"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/codex_maf_adapter"]
