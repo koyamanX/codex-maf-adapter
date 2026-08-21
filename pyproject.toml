@@ -23,11 +23,11 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "agent-framework-core>=1.12.1,<1.13",
-  "agent-framework-openai>=1.11.0,<1.12",
+  "agent-framework-core>=1.12.1,<1.15",
+  "agent-framework-openai>=1.11.0,<1.14",
   "httpx>=0.28,<1",
-  "openai>=2.25,<3",
-  "openai-codex==0.144.4",
+  "openai>=2.25,<4",
+  "openai-codex==0.147.0",
 ]
 
 [project.optional-dependencies]
